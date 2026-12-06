@@ -18,7 +18,8 @@ def load_model():
 try:
     model = load_model()
 except Exception as e:
-    st.error("Ошибка загрузки модели. Убедитесь, что файл best_student_model_compressed.pkl лежит рядом с app.py.")
+    st.error("Ошибка загрузки модели:")
+    st.exception(e)
     st.stop()
 
 st.title("Прогноз успеваемости школьника")
