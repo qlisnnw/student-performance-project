@@ -1,7 +1,9 @@
+%%writefile app.py
 
 import streamlit as st
 import pandas as pd
 import joblib
+import os
 
 
 st.set_page_config(
@@ -13,20 +15,18 @@ st.set_page_config(
 
 @st.cache_resource
 def load_model():
-    return joblib.load("best_student_model_compressed.pkl")
+    script_dir = os.path.dirname(os.path.abspath(__file__))
+    model_path = os.path.join(script_dir, "best_student_model_compressed.pkl")
+    return joblib.load(model_path)
 
 try:
     model = load_model()
 except Exception as e:
-    st.error("Ошибка загрузки модели:")
-    st.exception(e)
+    st.error("Ошибка загрузки модели. Убедитесь, что файл модели лежит рядом с app.py.")
     st.stop()
 
 st.title("Прогноз успеваемости школьника")
-st.write(
-    "Заполните анкету, чтобы получить прогноз итогового "
-    "экзаменационного балла."
-)
+st.write("Заполните анкету, чтобы получить прогноз итогового экзаменационного балла.")
 
 st.subheader("Учебная деятельность")
 
@@ -36,29 +36,39 @@ tutoring_sessions = st.number_input("Количество дополнитель
 
 st.subheader("Семья и школьная среда")
 
-parental_involvement = st.selectbox("Участие родителей в обучении", ["Low", "Medium", "High"])
-access_to_resources = st.selectbox("Доступ к учебным ресурсам", ["Low", "Medium", "High"])
-extracurricular_activities = st.selectbox("Участие во внеурочной деятельности", ["No", "Yes"])
-motivation_level = st.selectbox("Уровень мотивации", ["Low", "Medium", "High"])
-internet_access = st.selectbox("Доступ к интернету", ["No", "Yes"])
-family_income = st.selectbox("Доход семьи", ["Low", "Medium", "High"])
-teacher_quality = st.selectbox("Качество преподавания", ["Low", "Medium", "High"])
-school_type = st.selectbox("Тип школы", ["Public", "Private"])
-peer_influence = st.selectbox("Влияние сверстников", ["Negative", "Neutral", "Positive"])
-learning_disabilities = st.selectbox("Трудности в обучении", ["No", "Yes"])
-parental_education_level = st.selectbox("Уровень образования родителей", ["High School", "College", "Postgraduate"])
-distance_from_home = st.selectbox("Расстояние от дома до школы", ["Near", "Moderate", "Far"])
-gender = st.selectbox("Пол", ["Female", "Male"])
+
+
+dict_level = {"Низкий": "Low", "Средний": "Medium", "Высокий": "High"}
+dict_yes_no = {"Нет": "No", "Да": "Yes"}
+dict_school_type = {"Государственная": "Public", "Частная": "Private"}
+dict_peer = {"Негативное": "Negative", "Нейтральное": "Neutral", "Позитивное": "Positive"}
+dict_edu = {"Школа": "High School", "Колледж": "College", "Магистратура/Аспирантура": "Postgraduate"}
+dict_dist = {"Близко": "Near", "Средне": "Moderate", "Далеко": "Far"}
+dict_gender = {"Женский": "Female", "Мужской": "Male"}
+
+
+parental_involvement = dict_level[st.selectbox("Участие родителей в обучении", list(dict_level.keys()))]
+access_to_resources = dict_level[st.selectbox("Доступ к учебным ресурсам", list(dict_level.keys()))]
+extracurricular_activities = dict_yes_no[st.selectbox("Участие во внеурочной деятельности", list(dict_yes_no.keys()))]
+motivation_level = dict_level[st.selectbox("Уровень мотивации", list(dict_level.keys()))]
+internet_access = dict_yes_no[st.selectbox("Доступ к интернету", list(dict_yes_no.keys()))]
+family_income = dict_level[st.selectbox("Доход семьи", list(dict_level.keys()))]
+teacher_quality = dict_level[st.selectbox("Качество преподавания", list(dict_level.keys()))]
+school_type = dict_school_type[st.selectbox("Тип школы", list(dict_school_type.keys()))]
+peer_influence = dict_peer[st.selectbox("Влияние сверстников", list(dict_peer.keys()))]
+learning_disabilities = dict_yes_no[st.selectbox("Трудности в обучении", list(dict_yes_no.keys()))]
+parental_education_level = dict_edu[st.selectbox("Уровень образования родителей", list(dict_edu.keys()))]
+distance_from_home = dict_dist[st.selectbox("Расстояние от дома до школы", list(dict_dist.keys()))]
+gender = dict_gender[st.selectbox("Пол", list(dict_gender.keys()))]
 
 st.subheader("Образ жизни")
 
 sleep_hours = st.number_input("Количество часов сна", min_value=4, max_value=10, value=7)
-physical_activity = st.number_input("Физическая активность", min_value=0, max_value=6, value=3)
+physical_activity = st.number_input("Физическая активность (часов в неделю)", min_value=0, max_value=6, value=3)
 
 
 if st.button("Предсказать результат", type="primary"):
 
-    
     input_data = pd.DataFrame([{
         "Hours_Studied": hours_studied,
         "Attendance": attendance,
@@ -98,10 +108,6 @@ if st.button("Предсказать результат", type="primary"):
 
         st.info(f"Примерная оценка по пятибалльной шкале: **{grade}**")
         
-        st.caption(
-            "Перевод в пятибалльную шкалу является условным "
-            "и не представляет собой официальную шкалу оценивания."
-        )
+        st.caption("Перевод в пятибалльную шкалу является условным и не представляет собой официальную шкалу оценивания.")
     except Exception as e:
         st.error("Не удалось сделать прогноз. Ошибка формата данных.")
-        st.write("Проверьте, совпадают ли названия колонок в коде с теми, на которых обучалась модель.")
