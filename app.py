@@ -219,7 +219,7 @@ if st.button("Предсказать результат", type="primary"):
     }])
 
     try:
-         prediction = model.predict(input_data)[0]
+    prediction = model.predict(input_data)[0]
     prediction = max(0, min(100, prediction))
 
     st.success(
