@@ -222,7 +222,7 @@ if st.button("Предсказать результат", type="primary"):
         prediction = model.predict(input_data)[0]
         prediction = max(0, min(100, prediction))
 
-            st.success(
+        st.success(
         f"Прогнозируемый результат: **{prediction:.1f}** балла из 100"
         )
 
