@@ -59,16 +59,129 @@ parental_involvement = dict_level[st.selectbox(
     поддерживают ученика и помогают организовать занятия.
     """
 )]
-access_to_resources = dict_level[st.selectbox("Доступ к учебным ресурсам", list(dict_level.keys()))]
-extracurricular_activities = dict_yes_no[st.selectbox("Участие во внеурочной деятельности", list(dict_yes_no.keys()))]
-motivation_level = dict_level[st.selectbox("Уровень мотивации", list(dict_level.keys()))]
-internet_access = dict_yes_no[st.selectbox("Доступ к интернету", list(dict_yes_no.keys()))]
-family_income = dict_level[st.selectbox("Доход семьи", list(dict_level.keys()))]
-teacher_quality = dict_level[st.selectbox("Качество преподавания", list(dict_level.keys()))]
-school_type = dict_school_type[st.selectbox("Тип школы", list(dict_school_type.keys()))]
-peer_influence = dict_peer[st.selectbox("Влияние сверстников", list(dict_peer.keys()))]
-learning_disabilities = dict_yes_no[st.selectbox("Трудности в обучении", list(dict_yes_no.keys()))]
-parental_education_level = dict_edu[st.selectbox("Уровень образования родителей", list(dict_edu.keys()))]
+access_to_resources = dict_level[st.selectbox(
+    "Доступ к учебным ресурсам",
+    list(dict_level.keys()),
+    help="""
+    Низкий — ограниченный доступ к учебникам,
+    компьютеру, интернету и другим учебным материалам.
+
+    Средний — есть доступ к основным учебным материалам,
+    но не ко всем дополнительным ресурсам.
+
+    Высокий — широкий доступ к учебникам, компьютеру,
+    интернету и дополнительным материалам.
+    """
+)]
+extracurricular_activities = dict_yes_no[st.selectbox(
+    "Участие во внеурочной деятельности",
+    list(dict_yes_no.keys()),
+    help="""
+    Нет — ученик не участвует во внеклассных мероприятиях.
+
+    Да — ученик посещает кружки, спортивные секции,
+    клубы или участвует в других мероприятиях.
+    """
+)]
+
+motivation_level = dict_level[st.selectbox(
+    "Уровень мотивации",
+    list(dict_level.keys()),
+    help="""
+    Низкий — ученик проявляет небольшой интерес к учёбе
+    и не всегда стремится выполнять учебные задачи.
+
+    Средний — ученик проявляет умеренный интерес
+    и старается выполнять основные учебные задачи.
+
+    Высокий — ученик заинтересован в обучении,
+    проявляет инициативу и стремится достигать целей.
+    """
+)]
+
+internet_access = dict_yes_no[st.selectbox(
+    "Доступ к интернету",
+    list(dict_yes_no.keys()),
+    help="""
+    Нет — у ученика отсутствует доступ к интернету.
+
+    Да — у ученика есть доступ к интернету,
+    который можно использовать для обучения.
+    """
+)]
+
+family_income = dict_level[st.selectbox(
+    "Доход семьи",
+    list(dict_level.keys()),
+    help="""
+    Низкий — низкий уровень дохода семьи.
+
+    Средний — средний уровень дохода семьи.
+
+    Высокий — высокий уровень дохода семьи.
+    """
+)]
+
+teacher_quality = dict_level[st.selectbox(
+    "Качество преподавания",
+    list(dict_level.keys()),
+    help="""
+    Низкое — низкая оценка качества преподавания.
+
+    Среднее — средняя оценка качества преподавания.
+
+    Высокое — высокая оценка качества преподавания.
+    """
+)]
+
+school_type = dict_school_type[st.selectbox(
+    "Тип школы",
+    list(dict_school_type.keys()),
+    help="""
+    Государственная — школа относится к государственной системе образования.
+
+    Частная — школа является частным образовательным учреждением.
+    """
+)]
+
+peer_influence = dict_peer[st.selectbox(
+    "Влияние сверстников",
+    list(dict_peer.keys()),
+    help="""
+    Отрицательное — окружение оказывает преимущественно
+    отрицательное влияние на отношение ученика к учёбе.
+
+    Нейтральное — окружение не оказывает выраженного
+    положительного или отрицательного влияния.
+
+    Положительное — окружение оказывает преимущественно
+    положительное влияние на отношение к учёбе.
+    """
+)]
+
+learning_disabilities = dict_yes_no[st.selectbox(
+    "Трудности в обучении",
+    list(dict_yes_no.keys()),
+    help="""
+    Нет — в данных не указаны трудности обучения.
+
+    Да — в данных указано наличие особенностей
+    или трудностей, которые могут затруднять обучение.
+    """
+)]
+
+parental_education_level = dict_edu[st.selectbox(
+    "Уровень образования родителей",
+    list(dict_edu.keys()),
+    help="""
+    Средняя школа — родители имеют среднее образование.
+
+    Колледж — родители имеют образование колледжного уровня.
+
+    Послевузовское — родители имеют образование
+    выше уровня бакалавриата.
+    """
+)]
 distance_from_home = dict_dist[st.selectbox("Расстояние от дома до школы", list(dict_dist.keys()))]
 gender = dict_gender[st.selectbox("Пол", list(dict_gender.keys()))]
 
