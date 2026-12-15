@@ -339,6 +339,10 @@ if st.button("Предсказать результат", type="primary"):
                 explanation_df["Вклад"] > 0
             ]
 
+            negative = explanation_df[
+                 explanation_df["Вклад"] < 0
+            ]
+
             positive_sum = positive["Вклад"].sum()
             negative_sum = abs(negative["Вклад"].sum())
 
