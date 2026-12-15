@@ -219,86 +219,102 @@ if st.button("Предсказать результат", type="primary"):
     }])
 
     try:
-        prediction = model.predict(input_data)[0]
-        prediction = max(0, min(100, prediction))
+         prediction = model.predict(input_data)[0]
+    prediction = max(0, min(100, prediction))
 
-        st.success(f"Прогнозируемый результат: **{prediction:.1f}** балла из 100")
-
-        if prediction < 50:
-            grade = 2
-        elif prediction < 70:
-            grade = 3
-        elif prediction < 85:
-            grade = 4
-        else:
-            grade = 5
-            
-
-        st.info(f"Примерная оценка по пятибалльной шкале: **{grade}**")
-        st.subheader("Почему получился такой результат?")
-
-try:
-    
-    transformed_input = model.named_steps["preprocessor"].transform(input_data)
-
-    
-    if hasattr(transformed_input, "toarray"):
-        transformed_input = transformed_input.toarray()
-
-    
-    feature_names = model.named_steps["preprocessor"].get_feature_names_out()
-
-    
-    explainer = shap.TreeExplainer(model.named_steps["regressor"])
-    shap_values = explainer(transformed_input)
-
-    
-    contributions = shap_values.values[0]
-
-    explanation_df = pd.DataFrame({
-        "Характеристика": feature_names,
-        "Вклад в прогноз": contributions
-    })
-
-    
-    explanation_df["Абсолютный вклад"] = explanation_df["Вклад в прогноз"].abs()
-    explanation_df = explanation_df.sort_values(
-        by="Абсолютный вклад",
-        ascending=False
-    ).head(5)
-
-    explanation_df["Вклад в прогноз"] = explanation_df["Вклад в прогноз"].round(2)
-
-    explanation_df["Объяснение"] = explanation_df["Вклад в прогноз"].apply(
-        lambda x: "Повысила прогноз" if x > 0
-        else "Понизила прогноз" if x < 0
-        else "Практически не изменила прогноз"
+    st.success(
+        f"Прогнозируемый результат: **{prediction:.1f}** балла из 100"
     )
 
-    explanation_df["Характеристика"] = (
-        explanation_df["Характеристика"]
-        .str.replace("num__", "", regex=False)
-        .str.replace("cat__", "", regex=False)
-    )
+    if prediction < 50:
+        grade = 2
+    elif prediction < 70:
+        grade = 3
+    elif prediction < 85:
+        grade = 4
+    else:
+        grade = 5
 
-    st.dataframe(
-        explanation_df[
-            ["Характеристика", "Вклад в прогноз", "Объяснение"]
-        ],
-        hide_index=True,
-        use_container_width=True
+    st.info(
+        f"Примерная оценка по пятибалльной шкале: **{grade}**"
     )
 
     st.caption(
-        "Вклад показывает, насколько характеристика изменила прогноз "
-        "относительно базового значения модели. Положительный вклад "
-        "повышает прогноз, отрицательный — снижает."
+        "Перевод в пятибалльную шкалу является условным "
+        "и не представляет собой официальную шкалу оценивания."
     )
 
+    # Объяснение прогноза с помощью SHAP
+    st.subheader("Почему получился такой результат?")
+
+    try:
+        transformed_input = model.named_steps["preprocessor"].transform(
+            input_data
+        )
+
+        if hasattr(transformed_input, "toarray"):
+            transformed_input = transformed_input.toarray()
+
+        feature_names = (
+            model.named_steps["preprocessor"].get_feature_names_out()
+        )
+
+        explainer = shap.TreeExplainer(
+            model.named_steps["regressor"]
+        )
+
+        shap_values = explainer(transformed_input)
+        contributions = shap_values.values[0]
+
+        explanation_df = pd.DataFrame({
+            "Характеристика": feature_names,
+            "Вклад": contributions
+        })
+
+        explanation_df["Абсолютный вклад"] = (
+            explanation_df["Вклад"].abs()
+        )
+
+        explanation_df = explanation_df.sort_values(
+            by="Абсолютный вклад",
+            ascending=False
+        ).head(5)
+
+        explanation_df["Вклад"] = explanation_df["Вклад"].round(2)
+
+        explanation_df["Объяснение"] = explanation_df["Вклад"].apply(
+            lambda x: "Повысила прогноз" if x > 0
+            else "Понизила прогноз" if x < 0
+            else "Практически не изменила прогноз"
+        )
+
+        explanation_df["Характеристика"] = (
+            explanation_df["Характеристика"]
+            .str.replace("num__", "", regex=False)
+            .str.replace("cat__", "", regex=False)
+        )
+
+        st.dataframe(
+            explanation_df[
+                ["Характеристика", "Вклад", "Объяснение"]
+            ],
+            hide_index=True,
+            use_container_width=True
+        )
+
+        st.caption(
+            "Положительный вклад повышает прогноз относительно "
+            "базового значения модели, отрицательный — снижает. "
+            "Это объяснение работы модели, а не доказательство "
+            "причин влияния характеристики на успеваемость."
+        )
+
+    except Exception as shap_error:
+        st.warning("Не удалось построить объяснение прогноза.")
+        st.caption(str(shap_error))
+
 except Exception as e:
-    st.warning("Не удалось построить объяснение прогноза.")
-    st.caption(str(e))
-        
-        st.caption("Перевод в пятибалльную шкалу является условным и не представляет собой официальную шкалу оценивания.")
-    except Exception as e:
-        st.error("Не удалось сделать прогноз. Ошибка формата данных.")
+    st.error("Не удалось сделать прогноз. Ошибка формата данных.")
+    st.exception(e)
+
+      
