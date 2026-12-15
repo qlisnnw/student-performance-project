@@ -309,9 +309,9 @@ if st.button("Предсказать результат", type="primary"):
                 "причин влияния характеристики на успеваемость."
             )
 
-    except Exception as shap_error:
-        st.warning("Не удалось построить объяснение прогноза.")
-        st.caption(str(shap_error))
+        except Exception as shap_error:
+            st.warning("Не удалось построить объяснение прогноза.")
+            st.caption(str(shap_error))
 
 except Exception as e:
     st.error("Не удалось сделать прогноз. Ошибка формата данных.")
