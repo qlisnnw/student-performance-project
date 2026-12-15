@@ -259,7 +259,7 @@ if st.button("Предсказать результат", type="primary"):
                 model.named_steps["preprocessor"].get_feature_names_out()
             )
 
-             explainer = shap.TreeExplainer(
+            explainer = shap.TreeExplainer(
                 model.named_steps["regressor"]
             )
 
