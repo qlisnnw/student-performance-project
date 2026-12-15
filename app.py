@@ -3,6 +3,7 @@ import streamlit as st
 import pandas as pd
 import joblib
 import os
+import shap
 
 
 st.set_page_config(
@@ -234,6 +235,69 @@ if st.button("Предсказать результат", type="primary"):
             
 
         st.info(f"Примерная оценка по пятибалльной шкале: **{grade}**")
+        st.subheader("Почему получился такой результат?")
+
+try:
+    
+    transformed_input = model.named_steps["preprocessor"].transform(input_data)
+
+    
+    if hasattr(transformed_input, "toarray"):
+        transformed_input = transformed_input.toarray()
+
+    
+    feature_names = model.named_steps["preprocessor"].get_feature_names_out()
+
+    
+    explainer = shap.TreeExplainer(model.named_steps["regressor"])
+    shap_values = explainer(transformed_input)
+
+    
+    contributions = shap_values.values[0]
+
+    explanation_df = pd.DataFrame({
+        "Характеристика": feature_names,
+        "Вклад в прогноз": contributions
+    })
+
+    
+    explanation_df["Абсолютный вклад"] = explanation_df["Вклад в прогноз"].abs()
+    explanation_df = explanation_df.sort_values(
+        by="Абсолютный вклад",
+        ascending=False
+    ).head(5)
+
+    explanation_df["Вклад в прогноз"] = explanation_df["Вклад в прогноз"].round(2)
+
+    explanation_df["Объяснение"] = explanation_df["Вклад в прогноз"].apply(
+        lambda x: "Повысила прогноз" if x > 0
+        else "Понизила прогноз" if x < 0
+        else "Практически не изменила прогноз"
+    )
+
+    explanation_df["Характеристика"] = (
+        explanation_df["Характеристика"]
+        .str.replace("num__", "", regex=False)
+        .str.replace("cat__", "", regex=False)
+    )
+
+    st.dataframe(
+        explanation_df[
+            ["Характеристика", "Вклад в прогноз", "Объяснение"]
+        ],
+        hide_index=True,
+        use_container_width=True
+    )
+
+    st.caption(
+        "Вклад показывает, насколько характеристика изменила прогноз "
+        "относительно базового значения модели. Положительный вклад "
+        "повышает прогноз, отрицательный — снижает."
+    )
+
+except Exception as e:
+    st.warning("Не удалось построить объяснение прогноза.")
+    st.caption(str(e))
         
         st.caption("Перевод в пятибалльную шкалу является условным и не представляет собой официальную шкалу оценивания.")
     except Exception as e:
