@@ -266,6 +266,29 @@ if st.button("Предсказать результат", type="primary"):
             shap_values = explainer(transformed_input)
             contributions = shap_values.values[0]
 
+            feature_names_ru = {
+    "Attendance": "Посещаемость",
+    "Hours_Studied": "Время подготовки",
+    "Tutoring_Sessions": "Дополнительные занятия",
+    "Sleep_Hours": "Продолжительность сна",
+    "Physical_Activity": "Физическая активность",
+    "Parental_Involvement": "Участие родителей",
+    "Access_to_Resources": "Доступ к учебным ресурсам",
+    "Extracurricular_Activities": "Внеучебная деятельность",
+    "Motivation_Level": "Уровень мотивации",
+    "Internet_Access": "Доступ к интернету",
+    "Family_Income": "Доход семьи",
+    "Teacher_Quality": "Качество преподавания",
+    "School_Type": "Тип школы",
+    "Peer_Influence": "Влияние окружения",
+    "Learning_Disabilities": "Трудности в обучении",
+    "Parental_Education_Level": "Уровень образования родителей",
+    "Distance_from_Home": "Расстояние от дома",
+    "Gender": "Пол",
+    "Sleep_Hours": "Продолжительность сна",
+    "Tutoring_Sessions": "Дополнительные занятия"
+}
+            
             explanation_df = pd.DataFrame({
                 "Характеристика": feature_names,
                 "Вклад": contributions
@@ -287,13 +310,24 @@ if st.button("Предсказать результат", type="primary"):
                 else "Понизила прогноз" if x < 0
                 else "Практически не изменила прогноз"
             )
-
             explanation_df["Характеристика"] = (
                 explanation_df["Характеристика"]
                 .str.replace("num__", "", regex=False)
                 .str.replace("cat__", "", regex=False)
             )
 
+            explanation_df["Характеристика"] = (
+                explanation_df["Характеристика"].apply(
+                    lambda x: next(
+                        (
+                           ru + " (" + x[len(en) + 1:] + ")"
+                           for en, ru in feature_names_ru.items()
+                           if x.startswith(en + "_")
+                        ),
+                        feature_names_ru.get(x, x)
+                    )
+                 )
+              )
             st.dataframe(
                 explanation_df[
                     ["Характеристика", "Вклад", "Объяснение"]
@@ -301,6 +335,29 @@ if st.button("Предсказать результат", type="primary"):
                 hide_index=True,
                 use_container_width=True
             )
+            positive = explanation_df[
+                explanation_df["Вклад"] > 0
+            ]
+
+            negative = explanation_df[
+                explanation_df["Вклад"] < 0
+            ]
+
+            st.subheader("Общий вывод")
+
+            if not positive.empty:
+                strongest_positive = positive.iloc[0]["Характеристика"]
+                st.write(
+                    f"Наибольший положительный вклад в прогноз "
+                    f"внесла характеристика: **{strongest_positive}**."
+                )
+
+            if not negative.empty:
+                strongest_negative = negative.iloc[-1]["Характеристика"]
+                st.write(
+                    f"Наибольший отрицательный вклад внесла "
+                    f"характеристика: **{strongest_negative}**."
+                )
 
             st.caption(
                 "Положительный вклад повышает прогноз относительно "
