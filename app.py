@@ -313,8 +313,8 @@ if st.button("Предсказать результат", type="primary"):
             st.warning("Не удалось построить объяснение прогноза.")
             st.caption(str(shap_error))
 
-except Exception as e:
-    st.error("Не удалось сделать прогноз. Ошибка формата данных.")
-    st.exception(e)
+    except Exception as e:
+        st.error("Не удалось сделать прогноз. Ошибка формата данных.")
+        st.exception(e)
 
       
