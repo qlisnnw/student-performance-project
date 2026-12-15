@@ -46,7 +46,19 @@ dict_dist = {"Близко": "Near", "Средне": "Moderate", "Далеко":
 dict_gender = {"Женский": "Female", "Мужской": "Male"}
 
 
-parental_involvement = dict_level[st.selectbox("Участие родителей в обучении", list(dict_level.keys()))]
+parental_involvement = dict_level[st.selectbox(
+    "Участие родителей в обучении",
+    list(dict_level.keys()),
+    help="""
+    Low — родители редко интересуются учёбой ученика.
+
+    Medium — родители периодически проверяют успеваемость
+    и помогают при необходимости.
+
+    High — родители регулярно интересуются учёбой,
+    поддерживают ученика и помогают организовать занятия.
+    """
+)]
 access_to_resources = dict_level[st.selectbox("Доступ к учебным ресурсам", list(dict_level.keys()))]
 extracurricular_activities = dict_yes_no[st.selectbox("Участие во внеурочной деятельности", list(dict_yes_no.keys()))]
 motivation_level = dict_level[st.selectbox("Уровень мотивации", list(dict_level.keys()))]
