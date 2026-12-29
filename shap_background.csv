@@ -1,0 +1,31 @@
+Hours_Studied,Attendance,Parental_Involvement,Access_to_Resources,Extracurricular_Activities,Sleep_Hours,Motivation_Level,Internet_Access,Tutoring_Sessions,Family_Income,Teacher_Quality,School_Type,Peer_Influence,Physical_Activity,Learning_Disabilities,Parental_Education_Level,Distance_from_Home,Gender
+20,71,Medium,Low,No,7,High,Yes,1,Medium,Medium,Public,Negative,5,No,High School,Near,Male
+22,71,Medium,Low,Yes,7,Low,Yes,2,Low,High,Public,Neutral,2,No,High School,Moderate,Female
+21,91,High,Medium,Yes,6,High,Yes,1,Medium,Medium,Public,Positive,3,No,Postgraduate,Near,Female
+12,91,Medium,Low,Yes,8,Low,Yes,0,Low,Low,Public,Positive,4,No,High School,Moderate,Male
+21,63,Low,High,Yes,8,Medium,Yes,2,High,Medium,Public,Neutral,5,No,High School,Near,Male
+21,79,Low,Medium,Yes,7,Low,Yes,2,Medium,Medium,Private,Neutral,3,No,High School,Near,Male
+37,73,Medium,High,Yes,6,Medium,Yes,0,High,High,Public,Positive,5,No,High School,Moderate,Male
+24,84,Low,Medium,Yes,7,Medium,Yes,0,Low,High,Public,Neutral,3,No,High School,Near,Male
+17,98,High,Low,Yes,10,Medium,Yes,0,Low,High,Private,Positive,3,No,Postgraduate,Moderate,Female
+16,94,High,High,Yes,9,Medium,Yes,0,Low,High,Public,Neutral,2,No,High School,Near,Male
+22,68,Medium,Medium,No,4,High,Yes,2,Medium,Medium,Public,Neutral,3,No,Postgraduate,Far,Female
+24,96,Medium,High,Yes,5,Medium,Yes,1,Low,Medium,Public,Positive,4,No,High School,Near,Male
+22,68,Medium,High,No,7,Medium,Yes,1,Medium,Medium,Public,Positive,4,No,High School,Near,Male
+17,67,Medium,Medium,No,9,Medium,Yes,1,Medium,Low,Public,Neutral,3,No,Postgraduate,Moderate,Female
+17,72,Low,Medium,Yes,5,Medium,Yes,2,High,High,Public,Negative,3,No,College,Near,Male
+17,60,High,Medium,Yes,9,Medium,Yes,0,Low,High,Public,Positive,2,No,High School,Near,Male
+22,60,Medium,Medium,No,6,Low,Yes,2,Low,High,Public,Negative,2,No,High School,Near,Male
+25,97,Low,High,Yes,5,Medium,Yes,2,High,Medium,Public,Positive,2,No,High School,Near,Male
+21,79,Medium,Low,No,5,Low,Yes,1,High,Medium,Private,Positive,2,No,High School,Moderate,Female
+11,82,High,High,No,7,Low,Yes,2,High,Medium,Public,Positive,3,No,College,Near,Male
+18,69,High,Medium,Yes,7,Medium,Yes,3,Medium,High,Public,Negative,2,No,High School,Near,Male
+20,98,Medium,Medium,No,6,Medium,Yes,0,Medium,Medium,Public,Positive,2,No,College,Moderate,Male
+19,65,Medium,Medium,Yes,10,Low,Yes,0,Low,Medium,Public,Positive,3,No,High School,Moderate,Male
+14,78,Medium,Medium,No,4,Medium,Yes,1,Low,Medium,Public,Neutral,4,No,College,Near,Male
+13,86,Medium,Low,Yes,5,Medium,Yes,3,High,High,Public,Neutral,3,Yes,College,Near,Male
+25,94,High,High,No,5,High,Yes,1,Medium,Medium,Public,Neutral,2,No,College,Near,Female
+17,100,Medium,Medium,No,5,Low,Yes,3,Low,High,Private,Neutral,3,No,Postgraduate,Moderate,Female
+24,74,High,High,No,4,High,Yes,1,High,Medium,Public,Neutral,4,No,Postgraduate,Moderate,Female
+19,70,Medium,Low,No,7,High,Yes,0,Medium,Medium,Public,Positive,2,Yes,High School,Moderate,Male
+30,98,Low,Medium,No,7,High,Yes,0,Low,Medium,Public,Positive,2,No,High School,Near,Male
