@@ -1,382 +1,506 @@
-
 import streamlit as st
 import pandas as pd
 import joblib
 import os
-import shap
-
 
 st.set_page_config(
-    page_title="Прогноз успеваемости",
+    page_title="Анализ успеваемости школьников",
     page_icon="📚",
-    layout="centered"
+    layout="wide"
 )
 
-
+# Загрузка основной модели
 @st.cache_resource
 def load_model():
-    script_dir = os.path.dirname(os.path.abspath(__file__))
-    model_path = os.path.join(script_dir, "best_student_model_compressed.pkl")
-    return joblib.load(model_path)
+    folder = os.path.dirname(os.path.abspath(__file__))
+    path = os.path.join(folder, "best_student_model_hist.pkl")
+    return joblib.load(path)
 
 try:
     model = load_model()
 except Exception as e:
-    st.error("Ошибка загрузки модели. Убедитесь, что файл модели лежит рядом с app.py.")
+    st.error("Не удалось загрузить модель best_student_model_hist.pkl.")
+    st.exception(e)
     st.stop()
 
-st.title("Прогноз успеваемости школьника")
-st.write("Заполните анкету, чтобы получить прогноз итогового экзаменационного балла.")
 
-st.subheader("Учебная деятельность")
+st.title("Анализ успеваемости школьников")
+st.write(
+    "Проект посвящён исследованию факторов, связанных "
+    "с учебными результатами, с использованием анализа данных "
+    "и методов машинного обучения."
+)
 
-hours_studied = st.number_input("Количество часов занятий", min_value=1, max_value=44, value=20)
-attendance = st.slider("Посещаемость (%)", min_value=60, max_value=100, value=80)
-tutoring_sessions = st.number_input("Количество дополнительных занятий", min_value=0, max_value=8, value=1)
-
-st.subheader("Семья и школьная среда")
-
-
-
-dict_level = {"Низкий": "Low", "Средний": "Medium", "Высокий": "High"}
-dict_yes_no = {"Нет": "No", "Да": "Yes"}
-dict_school_type = {"Государственная": "Public", "Частная": "Private"}
-dict_peer = {"Негативное": "Negative", "Нейтральное": "Neutral", "Позитивное": "Positive"}
-dict_edu = {"Школа": "High School", "Колледж": "College", "Магистратура/Аспирантура": "Postgraduate"}
-dict_dist = {"Близко": "Near", "Средне": "Moderate", "Далеко": "Far"}
-dict_gender = {"Женский": "Female", "Мужской": "Male"}
+tab1, tab2, tab3 = st.tabs([
+    "🎓 Прогноз успеваемости",
+    "📊 Анализ модели",
+    "🌍 Исследование PISA 2025"
+])
 
 
-parental_involvement = dict_level[st.selectbox(
-    "Участие родителей в обучении",
-    list(dict_level.keys()),
-    help="""
-    Низкий — родители редко интересуются учёбой ученика.
+# =====================================================
+# ВКЛАДКА 1. ПРОГНОЗ
+# =====================================================
 
-    Средний — родители периодически проверяют успеваемость
-    и помогают при необходимости.
+with tab1:
 
-    Высокий — родители регулярно интересуются учёбой,
-    поддерживают ученика и помогают организовать занятия.
-    """
-)]
-access_to_resources = dict_level[st.selectbox(
-    "Доступ к учебным ресурсам",
-    list(dict_level.keys()),
-    help="""
-    Низкий — ограниченный доступ к учебникам,
-    компьютеру, интернету и другим учебным материалам.
+    st.header("Прогноз экзаменационного балла")
 
-    Средний — есть доступ к основным учебным материалам,
-    но не ко всем дополнительным ресурсам.
+    st.write(
+        "Заполните анкету, чтобы получить прогноз "
+        "экзаменационного результата по шкале исходного датасета."
+    )
 
-    Высокий — широкий доступ к учебникам, компьютеру,
-    интернету и дополнительным материалам.
-    """
-)]
-extracurricular_activities = dict_yes_no[st.selectbox(
-    "Участие во внеурочной деятельности",
-    list(dict_yes_no.keys()),
-    help="""
-    Нет — ученик не участвует во внеклассных мероприятиях.
+    st.subheader("Учебная деятельность")
 
-    Да — ученик посещает кружки, спортивные секции,
-    клубы или участвует в других мероприятиях.
-    """
-)]
+    hours_studied = st.number_input(
+        "Количество часов занятий",
+        min_value=1, max_value=44, value=20
+    )
 
-motivation_level = dict_level[st.selectbox(
-    "Уровень мотивации",
-    list(dict_level.keys()),
-    help="""
-    Низкий — ученик проявляет небольшой интерес к учёбе
-    и не всегда стремится выполнять учебные задачи.
+    attendance = st.slider(
+        "Посещаемость (%)",
+        min_value=60, max_value=100, value=80
+    )
 
-    Средний — ученик проявляет умеренный интерес
-    и старается выполнять основные учебные задачи.
+    tutoring_sessions = st.number_input(
+        "Количество дополнительных занятий",
+        min_value=0, max_value=8, value=1
+    )
 
-    Высокий — ученик заинтересован в обучении,
-    проявляет инициативу и стремится достигать целей.
-    """
-)]
+    st.subheader("Семья и школьная среда")
 
-internet_access = dict_yes_no[st.selectbox(
-    "Доступ к интернету",
-    list(dict_yes_no.keys()),
-    help="""
-    Нет — у ученика отсутствует доступ к интернету.
+    dict_level = {
+        "Низкий": "Low",
+        "Средний": "Medium",
+        "Высокий": "High"
+    }
 
-    Да — у ученика есть доступ к интернету,
-    который можно использовать для обучения.
-    """
-)]
+    dict_yes_no = {"Нет": "No", "Да": "Yes"}
 
-family_income = dict_level[st.selectbox(
-    "Доход семьи",
-    list(dict_level.keys()),
-    help="""
-    Низкий — низкий уровень дохода семьи.
+    dict_school_type = {
+        "Государственная": "Public",
+        "Частная": "Private"
+    }
 
-    Средний — средний уровень дохода семьи.
+    dict_peer = {
+        "Негативное": "Negative",
+        "Нейтральное": "Neutral",
+        "Позитивное": "Positive"
+    }
 
-    Высокий — высокий уровень дохода семьи.
-    """
-)]
+    dict_edu = {
+        "Школа": "High School",
+        "Колледж": "College",
+        "Магистратура/Аспирантура": "Postgraduate"
+    }
 
-teacher_quality = dict_level[st.selectbox(
-    "Качество преподавания",
-    list(dict_level.keys()),
-    help="""
-    Низкое — низкая оценка качества преподавания.
+    dict_dist = {
+        "Близко": "Near",
+        "Средне": "Moderate",
+        "Далеко": "Far"
+    }
 
-    Среднее — средняя оценка качества преподавания.
+    dict_gender = {
+        "Женский": "Female",
+        "Мужской": "Male"
+    }
 
-    Высокое — высокая оценка качества преподавания.
-    """
-)]
+    parental_involvement = dict_level[
+        st.selectbox("Участие родителей в обучении", list(dict_level.keys()))
+    ]
 
-school_type = dict_school_type[st.selectbox(
-    "Тип школы",
-    list(dict_school_type.keys()),
-    help="""
-    Государственная — школа относится к государственной системе образования.
+    access_to_resources = dict_level[
+        st.selectbox("Доступ к учебным ресурсам", list(dict_level.keys()))
+    ]
 
-    Частная — школа является частным образовательным учреждением.
-    """
-)]
+    extracurricular_activities = dict_yes_no[
+        st.selectbox("Участие во внеурочной деятельности", list(dict_yes_no.keys()))
+    ]
 
-peer_influence = dict_peer[st.selectbox(
-    "Влияние сверстников",
-    list(dict_peer.keys()),
-    help="""
-    Отрицательное — окружение оказывает преимущественно
-    отрицательное влияние на отношение ученика к учёбе.
+    motivation_level = dict_level[
+        st.selectbox("Уровень мотивации", list(dict_level.keys()))
+    ]
 
-    Нейтральное — окружение не оказывает выраженного
-    положительного или отрицательного влияния.
+    internet_access = dict_yes_no[
+        st.selectbox("Доступ к интернету", list(dict_yes_no.keys()))
+    ]
 
-    Положительное — окружение оказывает преимущественно
-    положительное влияние на отношение к учёбе.
-    """
-)]
+    family_income = dict_level[
+        st.selectbox("Доход семьи", list(dict_level.keys()))
+    ]
 
-learning_disabilities = dict_yes_no[st.selectbox(
-    "Трудности в обучении",
-    list(dict_yes_no.keys()),
-    help="""
-    Нет — у ученика нет отмеченных трудностей,
-    связанных с процессом обучения.
+    teacher_quality = dict_level[
+        st.selectbox("Качество преподавания", list(dict_level.keys()))
+    ]
 
-    Да — у ученика есть особенности, которые могут
-    затруднять усвоение учебного материала
-    и выполнение заданий.
-    """
-)]
+    school_type = dict_school_type[
+        st.selectbox("Тип школы", list(dict_school_type.keys()))
+    ]
 
+    peer_influence = dict_peer[
+        st.selectbox("Влияние сверстников", list(dict_peer.keys()))
+    ]
 
-parental_education_level = dict_edu[st.selectbox(
-    "Уровень образования родителей",
-    list(dict_edu.keys()),
-    help="""
-    Средняя школа — родители имеют среднее образование.
+    learning_disabilities = dict_yes_no[
+        st.selectbox("Трудности в обучении", list(dict_yes_no.keys()))
+    ]
 
-    Колледж — родители имеют образование колледжного уровня.
+    parental_education_level = dict_edu[
+        st.selectbox("Уровень образования родителей", list(dict_edu.keys()))
+    ]
 
-    Послевузовское — родители имеют образование
-    выше уровня бакалавриата.
-    """
-)]
-distance_from_home = dict_dist[st.selectbox("Расстояние от дома до школы", list(dict_dist.keys()))]
-gender = dict_gender[st.selectbox("Пол", list(dict_gender.keys()))]
+    distance_from_home = dict_dist[
+        st.selectbox("Расстояние от дома до школы", list(dict_dist.keys()))
+    ]
 
-st.subheader("Образ жизни")
+    gender = dict_gender[
+        st.selectbox("Пол", list(dict_gender.keys()))
+    ]
 
-sleep_hours = st.number_input("Количество часов сна", min_value=4, max_value=10, value=7)
-physical_activity = st.number_input("Физическая активность (часов в неделю)", min_value=0, max_value=6, value=3)
+    st.subheader("Образ жизни")
 
+    sleep_hours = st.number_input(
+        "Количество часов сна",
+        min_value=4, max_value=10, value=7
+    )
 
-if st.button("Предсказать результат", type="primary"):
+    physical_activity = st.number_input(
+        "Физическая активность (часов в неделю)",
+        min_value=0, max_value=6, value=3
+    )
 
-    input_data = pd.DataFrame([{
-        "Hours_Studied": hours_studied,
-        "Attendance": attendance,
-        "Parental_Involvement": parental_involvement,
-        "Access_to_Resources": access_to_resources,
-        "Extracurricular_Activities": extracurricular_activities,
-        "Motivation_Level": motivation_level,
-        "Internet_Access": internet_access,
-        "Family_Income": family_income,
-        "Teacher_Quality": teacher_quality,
-        "School_Type": school_type,
-        "Peer_Influence": peer_influence,
-        "Physical_Activity": physical_activity,
-        "Learning_Disabilities": learning_disabilities,
-        "Parental_Education_Level": parental_education_level,
-        "Distance_from_Home": distance_from_home,
-        "Gender": gender,
-        "Sleep_Hours": sleep_hours,
-        "Tutoring_Sessions": tutoring_sessions
-    }])
+    if st.button("Предсказать результат", type="primary"):
 
-    try:
-        prediction = model.predict(input_data)[0]
-        prediction = max(0, min(100, prediction))
-
-        st.success(
-        f"Прогнозируемый результат: **{prediction:.1f}** балла из 100"
-        )
-
-        if prediction < 50:
-            grade = 2
-        elif prediction < 70:
-            grade = 3
-        elif prediction < 85:
-            grade = 4
-        else:
-            grade = 5
-
-        st.info(
-            f"Примерная оценка по пятибалльной шкале: **{grade}**"
-        )
-
-        st.caption(
-            "Перевод в пятибалльную шкалу является условным "
-            "и не представляет собой официальную шкалу оценивания."
-        )
-
-    
-        st.subheader("Почему получился такой результат?")
+        input_data = pd.DataFrame([{
+            "Hours_Studied": hours_studied,
+            "Attendance": attendance,
+            "Parental_Involvement": parental_involvement,
+            "Access_to_Resources": access_to_resources,
+            "Extracurricular_Activities": extracurricular_activities,
+            "Sleep_Hours": sleep_hours,
+            "Motivation_Level": motivation_level,
+            "Internet_Access": internet_access,
+            "Tutoring_Sessions": tutoring_sessions,
+            "Family_Income": family_income,
+            "Teacher_Quality": teacher_quality,
+            "School_Type": school_type,
+            "Peer_Influence": peer_influence,
+            "Physical_Activity": physical_activity,
+            "Learning_Disabilities": learning_disabilities,
+            "Parental_Education_Level": parental_education_level,
+            "Distance_from_Home": distance_from_home,
+            "Gender": gender
+        }])
 
         try:
-            transformed_input = model.named_steps["preprocessor"].transform(
-                input_data
+            prediction = model.predict(input_data)[0]
+
+            st.success(
+                f"Прогнозируемый результат: **{prediction:.1f} балла**"
             )
 
-            if hasattr(transformed_input, "toarray"):
-                transformed_input = transformed_input.toarray()
-
-            feature_names = (
-                model.named_steps["preprocessor"].get_feature_names_out()
-            )
-
-            explainer = shap.TreeExplainer(
-                model.named_steps["regressor"]
-            )
-
-            shap_values = explainer(transformed_input)
-            contributions = shap_values.values[0]
-
-            feature_names_ru = {
-    "Attendance": "Посещаемость",
-    "Hours_Studied": "Время подготовки",
-    "Tutoring_Sessions": "Дополнительные занятия",
-    "Sleep_Hours": "Продолжительность сна",
-    "Physical_Activity": "Физическая активность",
-    "Parental_Involvement": "Участие родителей",
-    "Access_to_Resources": "Доступ к учебным ресурсам",
-    "Extracurricular_Activities": "Внеучебная деятельность",
-    "Motivation_Level": "Уровень мотивации",
-    "Internet_Access": "Доступ к интернету",
-    "Family_Income": "Доход семьи",
-    "Teacher_Quality": "Качество преподавания",
-    "School_Type": "Тип школы",
-    "Peer_Influence": "Влияние окружения",
-    "Learning_Disabilities": "Трудности в обучении",
-    "Parental_Education_Level": "Уровень образования родителей",
-    "Distance_from_Home": "Расстояние от дома",
-    "Gender": "Пол",
-    "Sleep_Hours": "Продолжительность сна",
-    "Tutoring_Sessions": "Дополнительные занятия"
-}
-            
-            explanation_df = pd.DataFrame({
-                "Характеристика": feature_names,
-                "Вклад": contributions
-            })
-
-            explanation_df["Абсолютный вклад"] = (
-                explanation_df["Вклад"].abs()
-            )
-
-            explanation_df = explanation_df.sort_values(
-                by="Абсолютный вклад",
-                ascending=False
-            ).head(5)
-
-            explanation_df["Вклад"] = explanation_df["Вклад"].round(2)
-
-            explanation_df["Объяснение"] = explanation_df["Вклад"].apply(
-                lambda x: "Повысила прогноз" if x > 0
-                else "Понизила прогноз" if x < 0
-                else "Практически не изменила прогноз"
-            )
-            explanation_df["Характеристика"] = (
-                explanation_df["Характеристика"]
-                .str.replace("num__", "", regex=False)
-                .str.replace("cat__", "", regex=False)
-            )
-
-            explanation_df["Характеристика"] = (
-                explanation_df["Характеристика"].apply(
-                    lambda x: next(
-                        (
-                           ru + " (" + x[len(en) + 1:] + ")"
-                           for en, ru in feature_names_ru.items()
-                           if x.startswith(en + "_")
-                        ),
-                        feature_names_ru.get(x, x)
-                    )
-                 )
-              )
-            st.dataframe(
-                explanation_df[
-                    ["Характеристика", "Вклад", "Объяснение"]
-                ],
-                hide_index=True,
-                use_container_width=True
-            )
-            positive = explanation_df[
-                explanation_df["Вклад"] > 0
-            ]
-
-            negative = explanation_df[
-                 explanation_df["Вклад"] < 0
-            ]
-
-            positive_sum = positive["Вклад"].sum()
-            negative_sum = abs(negative["Вклад"].sum())
-
-            st.subheader("Что означает результат?")
-
-            if positive_sum > negative_sum:
-                st.write(
-                    "В этом прогнозе положительный вклад характеристик "
-                    "оказался сильнее отрицательного. Поэтому они "
-                    "в большей степени повысили предполагаемый балл."
-                )
-            elif negative_sum > positive_sum:
-                st.write(
-                    "В этом прогнозе отрицательный вклад характеристик "
-                    "оказался сильнее положительного. Поэтому они "
-                    "в большей степени снизили предполагаемый балл."
-                )
+            if prediction < 50:
+                grade = 2
+            elif prediction < 70:
+                grade = 3
+            elif prediction < 85:
+                grade = 4
             else:
-                st.write(
-                    "Положительный и отрицательный вклад характеристик "
-                    "оказались примерно одинаковыми."
-                )
+                grade = 5
+
+            st.info(
+                f"Примерная оценка по пятибалльной шкале: **{grade}**"
+            )
 
             st.caption(
-                "Прогноз не является гарантией результата. "
-                "Он основан на закономерностях, найденных в обучающих данных."
+                "Перевод в пятибалльную шкалу условный. "
+                "Прогноз не является гарантией фактической оценки."
             )
 
-        except Exception as shap_error:
-            st.warning("Не удалось построить объяснение прогноза.")
-            st.caption(str(shap_error))
+            st.subheader("Характеристики введённой анкеты")
 
-    except Exception as e:
-        st.error("Не удалось сделать прогноз. Ошибка формата данных.")
-        st.exception(e)
+            st.dataframe(input_data, hide_index=True, use_container_width=True)
 
-      
+        except Exception as e:
+            st.error("Не удалось выполнить прогноз.")
+            st.exception(e)
+
+
+# =====================================================
+# ВКЛАДКА 2. АНАЛИЗ МОДЕЛИ
+# =====================================================
+
+with tab2:
+
+    st.header("Оценка качества модели")
+
+    st.write(
+        "Для прогнозирования используется алгоритм "
+        "HistGradientBoostingRegressor."
+    )
+
+    st.subheader("Результаты на тестовой выборке")
+
+    col1, col2, col3 = st.columns(3)
+
+    col1.metric("MAE", "0.941")
+    col2.metric("RMSE", "2.030")
+    col3.metric("R²", "0.708")
+
+    st.write("""
+    **Интерпретация показателей:**
+
+    - MAE — средняя абсолютная ошибка прогноза.
+    - RMSE — показатель ошибки, сильнее учитывающий крупные отклонения.
+    - R² — доля вариации целевого показателя, объясняемая моделью
+      на тестовой выборке.
+    """)
+
+    st.subheader("Сравнение алгоритмов")
+
+    comparison = pd.DataFrame({
+        "Модель": [
+            "Random Forest",
+            "Extra Trees",
+            "Gradient Boosting",
+            "HistGradientBoosting"
+        ],
+        "MAE": [1.161, 1.121, 0.971, 0.941],
+        "RMSE": [2.144, 2.106, 2.050, 2.030],
+        "R²": [0.675, 0.686, 0.703, 0.708]
+    })
+
+    st.dataframe(comparison, hide_index=True, use_container_width=True)
+
+    st.bar_chart(
+        comparison.set_index("Модель")[["MAE"]]
+    )
+
+    st.subheader("Важность признаков")
+
+    importance = pd.DataFrame({
+        "Признак": [
+            "Посещаемость",
+            "Время подготовки",
+            "Доступ к учебным ресурсам",
+            "Участие родителей",
+            "Дополнительные занятия",
+            "Доход семьи",
+            "Влияние сверстников",
+            "Мотивация",
+            "Образование родителей",
+            "Расстояние от дома",
+            "Качество преподавания",
+            "Доступ к интернету",
+            "Внеурочная деятельность",
+            "Трудности в обучении",
+            "Физическая активность",
+            "Пол",
+            "Тип школы",
+            "Продолжительность сна"
+        ],
+        "Важность": [
+            1.8982, 1.3414, 0.3078, 0.2647, 0.2202,
+            0.0947, 0.0863, 0.0756, 0.0718, 0.0639,
+            0.0479, 0.0361, 0.0351, 0.0307, 0.0222,
+            0.0015, -0.0003, -0.0021
+        ]
+    })
+
+    importance = importance.sort_values("Важность", ascending=False)
+
+    st.bar_chart(
+        importance.set_index("Признак")
+    )
+
+    st.caption(
+        "Важность рассчитана методом permutation importance. "
+        "Она отражает изменение качества модели при перемешивании "
+        "значений признака, а не причинное влияние на успеваемость. "
+        "Отрицательные значения означают, что перемешивание "
+        "признака немного улучшило результат."
+    )
+
+    st.subheader("Ограничения исследования")
+
+    st.write("""
+    - Данные содержат мало наблюдений с очень высокими результатами.
+    - В исходном датасете нет оценок ниже 55 баллов.
+    - Поэтому качество прогнозирования на крайних участках шкалы ограничено.
+    - Выявленные связи не доказывают причинно-следственные отношения.
+    """)
+
+
+# =====================================================
+# ВКЛАДКА 3. PISA 2025
+# =====================================================
+
+with tab3:
+
+    st.header("Международное исследование PISA 2025")
+
+    st.write("""
+    В этом разделе рассматриваются результаты математической
+    грамотности участников PISA 2025 и их связь с отдельными
+    характеристиками учебной деятельности.
+    
+    PISA использует собственную шкалу результатов. Эти показатели
+    нельзя напрямую сравнивать с экзаменационными баллами
+    первого датасета.
+    """)
+
+    st.subheader("Участники с наиболее высокими результатами")
+
+    top_countries = pd.DataFrame({
+        "Участник PISA": [
+            "B-S-J-Z (Китай)",
+            "Сингапур",
+            "Макао (Китай)",
+            "Китайский Тайбэй",
+            "Япония",
+            "Корея",
+            "Гонконг (Китай)",
+            "Эстония",
+            "Швейцария",
+            "Великобритания"
+        ],
+        "Средний результат": [
+            612.43, 562.90, 549.30, 546.19, 525.38,
+            522.30, 521.71, 507.90, 499.15, 487.57
+        ]
+    })
+
+    st.bar_chart(
+        top_countries.set_index("Участник PISA")
+    )
+
+    st.dataframe(top_countries, hide_index=True, use_container_width=True)
+
+    st.caption(
+        "Предварительные взвешенные средние по рассчитанным данным. "
+        "Это не официальный рейтинг PISA."
+    )
+
+    st.subheader("Связь учебных характеристик с математическими результатами")
+
+    factor_choice = st.selectbox(
+        "Выберите характеристику",
+        [
+            "Пропуски занятий",
+            "Интерес семьи к обучению",
+            "Интерес к изучению нового",
+            "Планирование учёбы",
+            "Время выполнения домашних заданий",
+            "Пол"
+        ]
+    )
+
+    pisa_data = {
+        "Пропуски занятий": {
+            "Категория": [
+                "Никогда",
+                "1–2 раза",
+                "3–4 раза",
+                "5 и более раз"
+            ],
+            "Средний результат": [
+                435.94, 397.24, 390.88, 389.84
+            ]
+        },
+        "Интерес семьи к обучению": {
+            "Категория": [
+                "Почти никогда",
+                "1–2 раза в год",
+                "1–2 раза в месяц",
+                "1–2 раза в неделю",
+                "Каждый день"
+            ],
+            "Средний результат": [
+                411.59, 394.65, 429.74, 452.63, 433.38
+            ]
+        },
+        "Интерес к изучению нового": {
+            "Категория": [
+                "Полностью не согласен",
+                "Не согласен",
+                "Нейтрально",
+                "Согласен",
+                "Полностью согласен"
+            ],
+            "Средний результат": [
+                357.43, 382.09, 438.98, 429.83, 431.12
+            ]
+        },
+        "Планирование учёбы": {
+            "Категория": [
+                "Почти никогда",
+                "Иногда",
+                "Часто",
+                "Очень часто"
+            ],
+            "Средний результат": [
+                444.88, 432.25, 429.09, 426.54
+            ]
+        },
+        "Время выполнения домашних заданий": {
+            "Категория": [
+                "До 30 минут",
+                "30 минут – 1 час",
+                "1–2 часа",
+                "2–3 часа",
+                "3–4 часа",
+                "Более 4 часов"
+            ],
+            "Средний результат": [
+                415.36, 424.43, 440.28,
+                445.91, 444.02, 412.29
+            ]
+        },
+        "Пол": {
+            "Категория": [
+                "Девушки",
+                "Юноши"
+            ],
+            "Средний результат": [
+                416.22, 427.52
+            ]
+        }
+    }
+
+    selected_data = pd.DataFrame(pisa_data[factor_choice])
+
+    st.bar_chart(
+        selected_data.set_index("Категория")
+    )
+
+    st.dataframe(
+        selected_data,
+        hide_index=True,
+        use_container_width=True
+    )
+
+    st.caption(
+        "Средние результаты рассчитаны с использованием весов "
+        "PISA и 10 plausible values. Показаны групповые различия, "
+        "а не причинное влияние характеристик на результаты."
+    )
+
+    st.subheader("Методологические особенности PISA")
+
+    st.write("""
+    - Используются результаты математической грамотности PV1–PV10.
+    - При расчётах применяются веса учащихся.
+    - PISA оценивает математическую грамотность, а не школьные оценки.
+    - Участники PISA включают страны, территории и отдельные экономики.
+    - Результаты двух датасетов анализируются раздельно.
+    """)
+
+
+st.divider()
+
+st.caption(
+    "Учебный исследовательский проект. "
+    "Результаты моделей и статистические связи имеют ограничения."
+)
+
